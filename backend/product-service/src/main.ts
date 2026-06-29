@@ -1,0 +1,20 @@
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
+  );
+  app.enableCors({
+    origin: process.env.ALLOWED_ORIGIN ?? 'http://localhost:3000',
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'x-service-api-key', 'Authorization'],
+    credentials: true,
+  });
+  const port = process.env.PORT ?? 3001;
+  await app.listen(port);
+  console.log(`Product service running on http://localhost:${port}`);
+}
+bootstrap();
